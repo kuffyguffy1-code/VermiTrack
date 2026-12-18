@@ -1,0 +1,27 @@
+{
+  "name": "vermitrack",
+  "version": "1.0.0",
+  "description": "VermiTrack — Vermicomposting experiment & lab tracker with C/N analytics, charts, and CSV/LaTeX export",
+  "private": true,
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server . -p 3000 -c-1 -o",
+    "dev": "http-server . -p 3000 -c-1",
+    "serve": "http-server . -p 8080"
+  },
+  "keywords": [
+    "vermicomposting",
+    "earthworm",
+    "lab-tracker",
+    "c-n-ratio",
+    "agriculture",
+    "vanilla-js"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e4d3b" />
+  <title>VermiTrack — Vermicomposting Experiment &amp; Lab Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- AUTHENTICATION SCREEN -->
+  <section class="auth-screen" id="auth-screen" aria-labelledby="auth-heading">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 20h10" />
+            <path d="M12 20v-7" />
+            <path d="M12 13c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6Z" />
+            <path d="M12 11c3.5 0 6-2.5 6-6-3.5 0-6 2.5-6 6Z" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="auth-heading">VermiTrack</h1>
+          <p class="brand-subtitle">Student &amp; Researcher Vermicomposting Lab Notebook</p>
+        </div>
+      </div>
+
+      <p class="auth-intro">Sign in to your personal workspace. Each student and researcher's batches, lab logs, and figures are saved separately.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" data-auth-tab="login" type="button" role="tab" aria-selected="true">Log In</button>
+        <button class="auth-tab" data-auth-tab="register" type="button" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <div class="auth-error" id="auth-error" role="alert" hidden></div>
+
+      <!-- Login Form -->
+      <form id="form-login" class="auth-form">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" class="input-control" placeholder="e.g., demo.." autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" class="input-control" placeholder="Enter your password" autocomplete="current-password" required />
+        </div>
+        <button class="btn btn-primary auth-submit-btn" type="submit">Log In to My Workspace</button>
+
+        <div class="auth-divider"><span>or</span></div>
+        <button class="btn btn-outline auth-submit-btn" id="btn-demo-login" type="button">
+          Try Demo Study Account (T1–T5 Preloaded)
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" class="auth-form" hidden>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" class="input-control" placeholder="e.g., Anand" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-role">Role</label>
+            <select id="reg-role" class="input-control">
+              <option value="Student">Student</option>
+              <option value="Researcher">Researcher</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-username">Username</label>
+          <input type="text" id="reg-username" class="input-control" placeholder="e.g., anand" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" class="input-control" placeholder="At least 4 characters" autocomplete="new-password" minlength="4" required />
+        </div>
+        <label class="auth-check-option">
+          <input type="checkbox" id="reg-seed-sample" />
+          <span>Start with sample study data (Rice Straw, Pressmud, Biogas Slurry, Fish Waste)</span>
+        </label>
+        <button class="btn btn-primary auth-submit-btn" type="submit">Create My Account</button>
+      </form>
+
+      <div class="auth-saved-profiles" id="auth-saved-profiles"></div>
+    </div>
+  </section>
+
+  <div class="app-shell" id="app-shell" hidden>
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 20h10" />
+              <path d="M12 20v-7" />
+              <path d="M12 13c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6Z" />
+              <path d="M12 11c3.5 0 6-2.5 6-6-3.5 0-6 2.5-6 6Z" />
+            </svg>
+          </div>
+          <div>
+            <h1>VermiTrack</h1>
+            <p class="brand-subtitle">Field &amp; Lab Experiment Tracker</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="desktop-nav" aria-label="Primary Navigation">
+          <button class="nav-tab active" data-view="batches" type="button">Batches &amp; Log</button>
+          <button class="nav-tab" data-view="charts" type="button">Paper Charts</button>
+          <button class="nav-tab" data-view="lab" type="button">Lab &amp; Stats</button>
+          <button class="nav-tab" data-view="mix" type="button">Mix &amp; Substrates</button>
+        </nav>
+
+        <div class="header-actions">
+          <div class="user-pill" id="user-pill" title="Signed-in user">
+            <span class="user-avatar" id="user-avatar">U</span>
+            <span class="user-name" id="user-display-name">User</span>
+          </div>
+          <button class="btn btn-secondary btn-sm mobile-hide" id="btn-export-json" type="button" title="Export your dataset as JSON">
+            Export
+          </button>
+          <button class="btn btn-primary btn-sm mobile-hide" id="btn-quick-log-top" type="button">
+            + Log
+          </button>
+          <button class="btn btn-outline btn-sm" id="btn-logout" type="button">Log Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- VIEW 1: BATCHES & QUICK LOG -->
+      <section class="view active" id="view-batches" aria-labelledby="batches-heading">
+        <div class="view-header">
+          <div>
+            <h2 id="batches-heading">Experimental Batches</h2>
+            <p class="view-desc">Log field conditions (moisture, pH, temp, worm biomass) &amp; lab results on mobile.</p>
+          </div>
+          <div class="view-actions">
+            <button class="btn btn-outline" id="btn-new-batch" type="button">+ New Batch</button>
+            <button class="btn btn-primary mobile-hide" id="btn-quick-log-hero" type="button">+ Log Reading</button>
+          </div>
+        </div>
+
+        <!-- Summary KPI Strip -->
+        <div class="kpi-strip" id="kpi-strip"></div>
+
+        <!-- Ingredient Checkbox Filter -->
+        <div class="filter-bar">
+          <div class="ingredient-filter-panel">
+            <div class="ingredient-filter-top">
+              <span class="label-title">Select Ingredients:</span>
+              <div class="ingredient-filter-controls">
+                <label class="match-toggle">
+                  <input type="checkbox" id="filter-match-all" />
+                  <span>Match all selected</span>
+                </label>
+                <button class="btn btn-outline btn-xs" id="btn-clear-ingredient-filter" type="button">Clear</button>
+              </div>
+            </div>
+            <div class="ingredient-checkbox-group" id="substrate-checkbox-filter" role="group" aria-label="Filter batches by ingredient"></div>
+          </div>
+          <div class="search-wrap">
+            <input type="search" id="batch-search" class="input-control input-sm" placeholder="Search batch code, student, worm..." aria-label="Search batches" />
+          </div>
+        </div>
+
+        <!-- Batch Cards Grid -->
+        <div class="batch-grid" id="batch-grid"></div>
+      </section>
+
+      <!-- VIEW 2: PAPER COMPARISON CHARTS -->
+      <section class="view" id="view-charts" aria-labelledby="charts-heading">
+        <div class="view-header">
+          <div>
+            <h2 id="charts-heading">Publication Comparison Charts</h2>
+            <p class="view-desc">Compare treatments across Rice Straw, Pressmud, Biogas Slurry, and Fish Processing Waste. Export crisp SVG or high-DPI PNG figures for papers.</p>
+          </div>
+          <div class="view-actions">
+            <button class="btn btn-outline btn-sm" id="btn-select-all-charts" type="button">Select All</button>
+          </div>
+        </div>
+
+        <!-- Batch Selection Bar for Charts -->
+        <div class="card chart-filter-card">
+          <div class="chart-filter-header">
+            <span class="label-title">Filter by Ingredients</span>
+            <button class="btn btn-outline btn-xs" id="btn-clear-chart-ingredients" type="button">Reset</button>
+          </div>
+          <div class="ingredient-checkbox-group" id="chart-ingredient-filter" style="margin-bottom:12px;"></div>
+
+          <div class="chart-filter-header">
+            <span class="label-title">Treatments Included in Figures</span>
+            <span class="muted-text" id="chart-selected-count">0 selected</span>
+          </div>
+          <div class="chip-selector" id="chart-batch-chips"></div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <!-- Chart 1: C/N Ratio Trajectory -->
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3>Fig 1. C/N Ratio Dynamics &amp; Maturity Window</h3>
+                <p class="chart-subtitle">Tracks C/N stabilization from active phase (&gt;20) into the target maturity zone (10–20).</p>
+              </div>
+              <div class="chart-actions">
+                <button class="btn btn-outline btn-xs" data-export-chart="cn" data-format="svg" type="button">SVG</button>
+                <button class="btn btn-outline btn-xs" data-export-chart="cn" data-format="png" type="button">PNG</button>
+              </div>
+            </div>
+            <div class="chart-viewport" id="chart-cn"></div>
+          </article>
+
+          <!-- Chart 2: Worm Biomass Growth -->
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3>Fig 2. Earthworm Biomass Growth Comparison</h3>
+                <p class="chart-subtitle">Initial vs. latest biomass (g) and percentage growth across substrate mixes.</p>
+              </div>
+              <div class="chart-actions">
+                <select id="worm-chart-mode" class="input-control input-xs" aria-label="Worm chart mode">
+                  <option value="bar">Initial vs Final (Bar)</option>
+                  <option value="curve">Growth Trajectory (Line)</option>
+                  <option value="gain">% Biomass Gain</option>
+                </select>
+                <button class="btn btn-outline btn-xs" data-export-chart="worm" data-format="svg" type="button">SVG</button>
+                <button class="btn btn-outline btn-xs" data-export-chart="worm" data-format="png" type="button">PNG</button>
+              </div>
+            </div>
+            <div class="chart-viewport" id="chart-worm"></div>
+          </article>
+
+          <!-- Chart 3: Nutrient & Lab Profile -->
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3>Fig 3. Lab Nutrient &amp; Mineral Profile</h3>
+                <p class="chart-subtitle">Final macronutrients (N, P, K, Ca, Mg) or micronutrients (Fe, Mn, Cu) by treatment.</p>
+              </div>
+              <div class="chart-actions">
+                <select id="nutrient-chart-group" class="input-control input-xs" aria-label="Nutrient group">
+                  <option value="npk">NPK (%)</option>
+                  <option value="camg">Ca &amp; Mg (%)</option>
+                  <option value="micro">Fe, Mn, Cu (mg/kg)</option>
+                </select>
+                <button class="btn btn-outline btn-xs" data-export-chart="nutrients" data-format="svg" type="button">SVG</button>
+                <button class="btn btn-outline btn-xs" data-export-chart="nutrients" data-format="png" type="button">PNG</button>
+              </div>
+            </div>
+            <div class="chart-viewport" id="chart-nutrients"></div>
+          </article>
+
+          <!-- Chart 4: Process Environment -->
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3>Fig 4. Bed Moisture, pH &amp; Temperature Stability</h3>
+                <p class="chart-subtitle">Process monitoring with shaded optimal vermicomposting thresholds.</p>
+              </div>
+              <div class="chart-actions">
+                <select id="env-chart-metric" class="input-control input-xs" aria-label="Environment metric">
+                  <option value="moisture">Moisture (%)</option>
+                  <option value="ph">pH</option>
+                  <option value="temp">Temperature (°C)</option>
+                </select>
+                <button class="btn btn-outline btn-xs" data-export-chart="env" data-format="svg" type="button">SVG</button>
+                <button class="btn btn-outline btn-xs" data-export-chart="env" data-format="png" type="button">PNG</button>
+              </div>
+            </div>
+            <div class="chart-viewport" id="chart-env"></div>
+          </article>
+
+          <!-- Chart 5: C/N Reduction vs Biomass Gain Scatter -->
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3>Fig 5. C/N Reduction (%) vs. Worm Biomass Gain (%)</h3>
+                <p class="chart-subtitle">Quadrant plot linking substrate stabilization efficiency to earthworm growth.</p>
+              </div>
+              <div class="chart-actions">
+                <button class="btn btn-outline btn-xs" data-export-chart="correlation" data-format="svg" type="button">SVG</button>
+                <button class="btn btn-outline btn-xs" data-export-chart="correlation" data-format="png" type="button">PNG</button>
+              </div>
+            </div>
+            <div class="chart-viewport" id="chart-correlation"></div>
+          </article>
+
+          <!-- Chart 6: Nutrient Enrichment % Change -->
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3>Fig 6. Nutrient Enrichment (% Increase from Day 0)</h3>
+                <p class="chart-subtitle">Relative mineralization gain in N, P, K, Ca, Mg or micronutrients.</p>
+              </div>
+              <div class="chart-actions">
+                <select id="enrichment-chart-group" class="input-control input-xs" aria-label="Enrichment nutrient group">
+                  <option value="macro">N, P, K (% Gain)</option>
+                  <option value="secondary">Ca, Mg, EC (% Gain)</option>
+                  <option value="micro">Fe, Mn, Cu (% Gain)</option>
+                </select>
+                <button class="btn btn-outline btn-xs" data-export-chart="enrichment" data-format="svg" type="button">SVG</button>
+                <button class="btn btn-outline btn-xs" data-export-chart="enrichment" data-format="png" type="button">PNG</button>
+              </div>
+            </div>
+            <div class="chart-viewport" id="chart-enrichment"></div>
+          </article>
+
+          <!-- Chart 7: Earthworm Reproduction & Growth Rate -->
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3>Fig 7. Earthworm Reproduction &amp; Growth Rate</h3>
+                <p class="chart-subtitle">Population count, cocoon output, and daily biomass growth rate (g/day).</p>
+              </div>
+              <div class="chart-actions">
+                <select id="repro-chart-mode" class="input-control input-xs" aria-label="Reproduction chart mode">
+                  <option value="counts">Worms &amp; Cocoons</option>
+                  <option value="rate">Daily Growth Rate (g/day)</option>
+                </select>
+                <button class="btn btn-outline btn-xs" data-export-chart="repro" data-format="svg" type="button">SVG</button>
+                <button class="btn btn-outline btn-xs" data-export-chart="repro" data-format="png" type="button">PNG</button>
+              </div>
+            </div>
+            <div class="chart-viewport" id="chart-repro"></div>
+          </article>
+
+          <!-- Chart 8: Multi-Metric Performance Radar -->
+          <article class="card chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3>Fig 8. Overall Treatment Performance Profile</h3>
+                <p class="chart-subtitle">Normalized (0–100%) multi-metric comparison across growth, C/N drop &amp; nutrients.</p>
+              </div>
+              <div class="chart-actions">
+                <button class="btn btn-outline btn-xs" data-export-chart="radar" data-format="svg" type="button">SVG</button>
+                <button class="btn btn-outline btn-xs" data-export-chart="radar" data-format="png" type="button">PNG</button>
+              </div>
+            </div>
+            <div class="chart-viewport" id="chart-radar"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LAB & PAPER STATS TABLE -->
+      <section class="view" id="view-lab" aria-labelledby="lab-heading">
+        <div class="view-header">
+          <div>
+            <h2 id="lab-heading">Calculated Growth, C/N Change &amp; Lab Summary</h2>
+            <p class="view-desc">Automatically computed metrics ready for manuscript tables and statistical comparison.</p>
+          </div>
+          <div class="view-actions">
+            <button class="btn btn-outline btn-sm" id="btn-export-csv" type="button">Download CSV</button>
+            <button class="btn btn-outline btn-sm" id="btn-copy-latex" type="button">Copy LaTeX Table</button>
+            <button class="btn btn-outline btn-sm" id="btn-import-json" type="button">Import JSON</button>
+            <input type="file" id="import-json-input" accept="application/json,.json" hidden />
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-card-head">
+            <h3>Table 1. Worm Biomass Growth &amp; C/N Ratio Stabilization</h3>
+            <span class="muted-text">Values derived from Day 0 baseline vs. latest reading</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="summary-growth-table"></table>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="table-card-head">
+            <h3>Table 2. Final Physicochemical &amp; Mineral Lab Results (NPK, Ca, Mg, pH, EC, Fe, Mn, Cu)</h3>
+            <span class="muted-text">Latest laboratory assay recorded per batch</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="summary-lab-table"></table>
+          </div>
+        </div>
+
+        <div class="card data-manage-card">
+          <div>
+            <h3>Dataset Management</h3>
+            <p class="muted-text">All student entries are saved locally on this device so logging works in the composting shed without Wi-Fi.</p>
+          </div>
+          <div class="view-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-reset-sample" type="button">Restore Sample Study Data</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: MIX CALCULATOR & SUBSTRATE GUIDE -->
+      <section class="view" id="view-mix" aria-labelledby="mix-heading">
+        <div class="view-header">
+          <div>
+            <h2 id="mix-heading">Substrate Mix Ratio &amp; C/N Calculator</h2>
+            <p class="view-desc">Estimate initial C/N ratio &amp; moisture before starting a batch using Rice Straw, Pressmud, Biogas Slurry, Cow Dung, and Fish Waste.</p>
+          </div>
+        </div>
+
+        <div class="mix-layout">
+          <div class="card">
+            <h3>Interactive Feedstock Blend Calculator</h3>
+            <p class="muted-text">Adjust proportions (% dry/fresh mix weight) to target an optimal starting C/N of 25–32 and moisture of 65–75%.</p>
+            <div class="mix-sliders" id="mix-calculator-sliders"></div>
+            <div class="mix-result-box" id="mix-calculator-result"></div>
+            <div class="mix-actions-row">
+              <button class="btn btn-primary" id="btn-create-from-mix" type="button">Create Batch from This Mix</button>
+              <button class="btn btn-outline" id="btn-reset-mix" type="button">Normalize to 100%</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Reference Substrate Profiles</h3>
+            <p class="muted-text">Typical literature ranges for the researcher's core feedstocks and notes (`| VC |`).</p>
+            <div class="substrate-ref-list" id="substrate-ref-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button class="mobile-nav-btn active" data-view="batches" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h8"/></svg>
+        <span>Batches</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="charts" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+        <span>Charts</span>
+      </button>
+      <button class="mobile-nav-fab" id="btn-quick-log-fab" type="button" aria-label="Log Reading">
+        <span>+</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="lab" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+        <span>Lab Stats</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="mix" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>
+        <span>Mix Calc</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: QUICK LOG READING -->
+  <div class="modal-backdrop" id="modal-log" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-log-title">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-log-title">Log Field &amp; Lab Reading</h3>
+          <p class="muted-text">Enter field measurements in seconds; expand lab assays when ready.</p>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-log" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="form-log-reading" class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="log-batch-id">Batch / Treatment</label>
+            <select id="log-batch-id" class="input-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="log-date">Sampling Date</label>
+            <input type="date" id="log-date" class="input-control" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="log-day">Experiment Day</label>
+            <input type="number" id="log-day" class="input-control" min="0" step="1" required />
+          </div>
+          <div class="form-group">
+            <label for="log-student">Logged By (Student)</label>
+            <input type="text" id="log-student" class="input-control" placeholder="e.g., Anand" />
+          </div>
+        </div>
+
+        <div class="section-divider">Field Measurements</div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="log-moisture">Moisture (%) <span class="hint-tag">Opt 60–80%</span></label>
+            <input type="number" id="log-moisture" class="input-control" min="0" max="100" step="0.1" placeholder="68.5" required />
+          </div>
+          <div class="form-group">
+            <label for="log-ph">pH <span class="hint-tag">Opt 6.5–8.0</span></label>
+            <input type="number" id="log-ph" class="input-control" min="0" max="14" step="0.01" placeholder="7.2" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="log-temp">Temperature (°C) <span class="hint-tag">Opt 20–30°C</span></label>
+            <input type="number" id="log-temp" class="input-control" min="0" max="80" step="0.1" placeholder="25.4" required />
+          </div>
+          <div class="form-group">
+            <label for="log-worm-weight">Total Worm Weight (g)</label>
+            <input type="number" id="log-worm-weight" class="input-control" min="0" step="0.1" placeholder="142.0" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="log-worm-count">Worm Count (optional)</label>
+            <input type="number" id="log-worm-count" class="input-control" min="0" step="1" placeholder="e.g., 210" />
+          </div>
+          <div class="form-group">
+            <label for="log-cocoon-count">Cocoon Count (optional)</label>
+            <input type="number" id="log-cocoon-count" class="input-control" min="0" step="1" placeholder="e.g., 45" />
+          </div>
+        </div>
+
+        <!-- Expandable Lab Results -->
+        <details class="lab-details" id="log-lab-details" open>
+          <summary>Lab Results (OC, N, C/N, NPK, Ca, Mg, Fe, Mn, Cu, EC)</summary>
+          <div class="lab-details-body">
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="log-oc">Organic C (%)</label>
+                <input type="number" id="log-oc" class="input-control" min="0" max="100" step="0.01" placeholder="28.4" />
+              </div>
+              <div class="form-group">
+                <label for="log-n">Total N (%)</label>
+                <input type="number" id="log-n" class="input-control" min="0" max="20" step="0.01" placeholder="1.65" />
+              </div>
+              <div class="form-group">
+                <label for="log-cn">C/N Ratio <span class="hint-tag" id="log-cn-auto-badge">Auto</span></label>
+                <input type="number" id="log-cn" class="input-control" min="0" max="200" step="0.1" placeholder="17.2" />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="log-p">Total P (%)</label>
+                <input type="number" id="log-p" class="input-control" min="0" max="20" step="0.01" placeholder="0.82" />
+              </div>
+              <div class="form-group">
+                <label for="log-k">Total K (%)</label>
+                <input type="number" id="log-k" class="input-control" min="0" max="20" step="0.01" placeholder="1.15" />
+              </div>
+              <div class="form-group">
+                <label for="log-ec">EC (dS/m)</label>
+                <input type="number" id="log-ec" class="input-control" min="0" max="20" step="0.01" placeholder="2.1" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="log-ca">Calcium Ca (%)</label>
+                <input type="number" id="log-ca" class="input-control" min="0" max="20" step="0.01" placeholder="1.95" />
+              </div>
+              <div class="form-group">
+                <label for="log-mg">Magnesium Mg (%)</label>
+                <input type="number" id="log-mg" class="input-control" min="0" max="20" step="0.01" placeholder="0.58" />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="log-fe">Fe (mg/kg)</label>
+                <input type="number" id="log-fe" class="input-control" min="0" step="1" placeholder="1420" />
+              </div>
+              <div class="form-group">
+                <label for="log-mn">Mn (mg/kg)</label>
+                <input type="number" id="log-mn" class="input-control" min="0" step="1" placeholder="215" />
+              </div>
+              <div class="form-group">
+                <label for="log-cu">Cu (mg/kg)</label>
+                <input type="number" id="log-cu" class="input-control" min="0" step="0.1" placeholder="38.5" />
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="form-group">
+          <label for="log-notes">Field Observations</label>
+          <input type="text" id="log-notes" class="input-control" placeholder="e.g., Dark granular casts, good worm activity, sprinkled 500 mL water" />
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-close-modal="modal-log" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Reading</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW BATCH -->
+  <div class="modal-backdrop" id="modal-batch" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-batch-title">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-batch-title">Start New Experimental Batch</h3>
+          <p class="muted-text">Define substrate mix ratio, worm species, and Day 0 baseline.</p>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-batch" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="form-new-batch" class="modal-body">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="batch-code">Batch / Treatment Code</label>
+            <input type="text" id="batch-code" class="input-control" placeholder="e.g., T5" required />
+          </div>
+          <div class="form-group">
+            <label for="batch-name">Experiment Title</label>
+            <input type="text" id="batch-name" class="input-control" placeholder="e.g., Fish Waste + Rice Straw + CD" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="batch-species">Earthworm Species</label>
+            <select id="batch-species" class="input-control">
+              <option value="Eisenia fetida">Eisenia fetida</option>
+              <option value="Eudrilus eugeniae">Eudrilus eugeniae</option>
+              <option value="Perionyx excavatus">Perionyx excavatus</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="batch-student">Lead Student</label>
+            <input type="text" id="batch-student" class="input-control" placeholder="e.g., Jaydeep" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="batch-start-date">Start Date (Day 0)</label>
+            <input type="date" id="batch-start-date" class="input-control" required />
+          </div>
+          <div class="form-group">
+            <label for="batch-replicate">Replicate / Bin ID</label>
+            <input type="text" id="batch-replicate" class="input-control" placeholder="e.g., R1 (10 kg bed)" />
+          </div>
+        </div>
+
+        <div class="section-divider mix-section-head">
+          <span>Select Ingredients &amp; Mix Ratio (%)</span>
+          <span class="mix-head-actions">
+            <button class="btn btn-outline btn-xs" id="btn-new-batch-normalize" type="button">Normalize 100%</button>
+          </span>
+        </div>
+        <div class="mix-checkbox-builder" id="new-batch-mix-inputs"></div>
+        <div class="mix-preview-pill" id="new-batch-mix-preview">Total: 100% · Est. Initial C/N: --</div>
+
+        <div class="section-divider">Day 0 Baseline Measurements</div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="batch-init-worms">Initial Worm Wt (g)</label>
+            <input type="number" id="batch-init-worms" class="input-control" min="1" step="0.1" value="100" required />
+          </div>
+          <div class="form-group">
+            <label for="batch-init-count">Initial Count</label>
+            <input type="number" id="batch-init-count" class="input-control" min="1" step="1" value="150" />
+          </div>
+          <div class="form-group">
+            <label for="batch-init-cn">Day 0 C/N Ratio</label>
+            <input type="number" id="batch-init-cn" class="input-control" min="1" step="0.1" value="28.5" required />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="batch-init-moisture">Day 0 Moisture (%)</label>
+            <input type="number" id="batch-init-moisture" class="input-control" min="0" max="100" step="0.1" value="72" required />
+          </div>
+          <div class="form-group">
+            <label for="batch-init-ph">Day 0 pH</label>
+            <input type="number" id="batch-init-ph" class="input-control" min="0" max="14" step="0.01" value="7.4" required />
+          </div>
+          <div class="form-group">
+            <label for="batch-init-temp">Day 0 Temp (°C)</label>
+            <input type="number" id="batch-init-temp" class="input-control" min="0" max="80" step="0.1" value="26.5" required />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-outline" data-close-modal="modal-batch" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Create Batch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BATCH DETAIL & LOG HISTORY -->
+  <div class="modal-backdrop" id="modal-detail" hidden>
+    <div class="modal-dialog modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="modal-detail-title">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-detail-title">Batch Details</h3>
+          <p class="muted-text" id="modal-detail-subtitle"></p>
+        </div>
+        <button class="icon-btn" data-close-modal="modal-detail" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-detail-body"></div>
+      <div class="modal-footer modal-footer-between">
+        <button class="btn btn-danger-outline btn-sm" id="btn-delete-batch" type="button">Delete Batch</button>
+        <div class="view-actions">
+          <button class="btn btn-outline" data-close-modal="modal-detail" type="button">Close</button>
+          <button class="btn btn-primary" id="btn-detail-add-log" type="button">+ Log Reading</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="auth.js"></script>
+  <script src="analytics.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
